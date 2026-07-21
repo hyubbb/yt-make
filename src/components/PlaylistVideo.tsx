@@ -1,0 +1,22 @@
+import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
+import { Background } from "./Background.js";
+import { CurrentSongTitle } from "./CurrentSongTitle.js";
+import { SubtitleLayers } from "./SubtitleLayers.js";
+import type { PlaylistMetadata } from "../types.js";
+
+export const PlaylistVideo = (metadata: PlaylistMetadata) => (
+  <AbsoluteFill>
+    <Background background={metadata.background} config={metadata.config} />
+    {metadata.songs.map((song) => (
+      <Sequence
+        key={song.fileName}
+        from={Math.round(song.startSeconds * metadata.config.video.fps)}
+        durationInFrames={Math.max(1, Math.round(song.durationSeconds * metadata.config.video.fps))}
+      >
+        <Audio src={staticFile(song.src)} />
+      </Sequence>
+    ))}
+    <SubtitleLayers subtitles={metadata.config.subtitles} />
+    <CurrentSongTitle songs={metadata.songs} config={metadata.config} />
+  </AbsoluteFill>
+);

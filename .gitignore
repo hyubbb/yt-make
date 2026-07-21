@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-ui/
+.remotion/
+.DS_Store
+npm-debug.log*
+
+# 편집 화면이 만들거나 업로드하는 산출물
+generated/
+output/*
+!output/.gitkeep
+
+# 사용자가 넣는 음악·배경 파일 (용량과 저작권 때문에 저장소에는 두지 않습니다)
+public/music/*
+!public/music/.gitkeep
+public/background/*
+!public/background/.gitkeep
+
+# 로컬 도구 상태
+.omc/
+.codegraph
+.codegraph/

@@ -1,0 +1,45 @@
+{
+  "name": "playlist-video-generator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:remotion": "remotion studio src/index.ts",
+    "prepare": "node scripts/prepareCommand.cjs",
+    "render": "npm run prepare && npm run build:scripts && node dist/scripts/renderPlaylist.js",
+    "generate": "npm run render",
+    "build": "npm run build:scripts && vite build",
+    "build:scripts": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.490",
+    "@remotion/cli": "4.0.490",
+    "@remotion/media-utils": "4.0.490",
+    "@remotion/renderer": "4.0.490",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query": "^5.101.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "lucide-react": "^1.25.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.490",
+    "tailwindcss": "^4.3.3",
+    "vite": "^7.3.6",
+    "zod": "4.0.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.31.0",
+    "@types/node": "24.0.14",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "eslint": "9.31.0",
+    "playwright": "^1.61.1",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.37.0",
+    "vitest": "3.2.4"
+  }
+}
