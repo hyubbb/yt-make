@@ -18,3 +18,6 @@
 - [2026-07-21 마지막 곡 화면이 음악보다 먼저 끝나던 문제](./2026-07-21-last-song-frame-ended-early.md)
 - [2026-07-21 반복 렌더링·저장 폴더·진행률 추가 (+ 곡 하나가 깨지면 빈 화면이 되던 버그)](./2026-07-21-repeat-render-progress-and-blank-screen.md)
 - [2026-07-21 텍스트 크기가 렌더에 반영되지 않는 것처럼 보이던 문제 (+ 저장 폴더 선택)](./2026-07-21-preview-render-size-mismatch.md)
+- [2026-07-22 곡이 바뀔 때 00:00과 다음 곡을 무한 왕복하던 버그](./2026-07-22-song-transition-infinite-bounce.md)
+- [2026-07-23 렌더 파이프라인 전면 개선 (페이드 복원 · 번들 캐시 · 프레임 캐시 · 하드웨어 인코더)](./2026-07-23-render-pipeline-tier1-tier3-overhaul.md)
+- [2026-07-23 배경 오버레이가 자동으로 씌워지던 문제 (편집 가능한 레이어로 재구성)](./2026-07-23-overlay-layer-editable.md)
