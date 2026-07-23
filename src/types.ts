@@ -3,6 +3,11 @@ import { z } from "zod";
 const objectFitSchema = z.enum(["cover", "contain", "fill", "none", "scale-down"]);
 const textAlignSchema = z.enum(["left", "center", "right"]);
 
+export const overlayLayerSchema = z.object({
+  color: z.string().min(1),
+  opacity: z.number().min(0).max(1)
+});
+
 export const subtitleLayerSchema = z.object({
   text: z.string(),
   left: z.number(),
@@ -29,7 +34,6 @@ export const playlistConfigSchema = z.object({
   }),
   background: z.object({
     directory: z.string().min(1),
-    overlayOpacity: z.number().min(0).max(1),
     objectFit: objectFitSchema
   }),
   text: z.object({
@@ -44,18 +48,15 @@ export const playlistConfigSchema = z.object({
     // 기존 설정 파일과의 호환을 위해 기본값을 둡니다.
     showTrackNumber: z.boolean().default(false)
   }),
-  animation: z.object({
-    fadeInFrames: z.number().int().min(0),
-    fadeOutFrames: z.number().int().min(0),
-    translateY: z.number().min(0)
-  }),
   output: z.object({
     videoPath: z.string().min(1),
     chaptersPath: z.string().min(1)
   }),
   songs: z.record(z.string(), songOverrideSchema),
   // 편집 화면에서 추가한 서브타이틀. 설정 파일에는 없어도 됩니다.
-  subtitles: z.array(subtitleLayerSchema).default([])
+  subtitles: z.array(subtitleLayerSchema).default([]),
+  // 배경 위에 겹치는 색 오버레이. 순서대로 겹칩니다. 편집 화면에서 추가/제거·색상·투명도를 정합니다.
+  overlays: z.array(overlayLayerSchema).default([])
 });
 
 export const backgroundFileSchema = z.discriminatedUnion("kind", [
@@ -110,11 +111,14 @@ export const editorExportSchema = z.object({
     align: textAlignSchema,
     showTrackNumber: z.boolean()
   }),
-  subtitles: z.array(subtitleLayerSchema)
+  subtitles: z.array(subtitleLayerSchema),
+  // 이전 편집 JSON에는 이 필드가 없을 수 있으니 기본값을 둡니다.
+  overlays: z.array(overlayLayerSchema).default([])
 });
 
 export type EditorExport = z.infer<typeof editorExportSchema>;
 export type SubtitleLayer = z.infer<typeof subtitleLayerSchema>;
+export type OverlayLayer = z.infer<typeof overlayLayerSchema>;
 export type PlaylistConfig = z.infer<typeof playlistConfigSchema>;
 export type PlaylistMetadata = z.infer<typeof playlistMetadataSchema>;
 export type PlaylistSong = z.infer<typeof playlistSongSchema>;

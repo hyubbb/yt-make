@@ -21,6 +21,7 @@ export const applyEditorExport = (config: PlaylistConfig, editorExport: EditorEx
       showTrackNumber: editorExport.text.showTrackNumber
     },
     subtitles: editorExport.subtitles,
+    overlays: editorExport.overlays,
     songs: { ...config.songs, ...titleOverrides }
   };
 };

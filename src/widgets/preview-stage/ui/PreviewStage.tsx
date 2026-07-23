@@ -1,3 +1,4 @@
+import type { OverlayDraft } from "../../../entities/overlay/model/overlayTypes.js";
 import type { TextLayer } from "../../../entities/subtitle/model/subtitleTypes.js";
 import type {
   DragPosition,
@@ -11,11 +12,13 @@ import { TextLayerOverlay } from "./TextLayerOverlay.js";
 type PreviewStageProps = {
   readonly activeSongTitle: string;
   readonly totalDurationSeconds: number;
+  readonly songBoundaries: readonly number[];
   readonly backgroundPreview: {
     readonly url: string;
     readonly kind: "image" | "video";
   } | null;
   readonly thumbnailUrl: string | null;
+  readonly overlays: readonly OverlayDraft[];
   readonly textLayers: readonly TextLayer[];
   readonly selectedLayerId: string;
   readonly isPlaying: boolean;
@@ -32,8 +35,10 @@ type PreviewStageProps = {
 export const PreviewStage = ({
   activeSongTitle,
   totalDurationSeconds,
+  songBoundaries,
   backgroundPreview,
   thumbnailUrl,
+  overlays,
   textLayers,
   selectedLayerId,
   isPlaying,
@@ -72,7 +77,13 @@ export const PreviewStage = ({
         className="relative aspect-video overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)]"
       >
         <PreviewMedia src={mediaSrc} kind={mediaKind} />
-        <div className="absolute inset-0 bg-black/15" />
+        {overlays.map((overlay, index) => (
+          <div
+            key={`${index}-${overlay.color}`}
+            className="pointer-events-none absolute inset-0"
+            style={{ backgroundColor: overlay.color, opacity: overlay.opacity }}
+          />
+        ))}
         {textLayers.map((layer) => (
           <TextLayerOverlay
             key={layer.id}
@@ -92,6 +103,7 @@ export const PreviewStage = ({
         isPlaying={isPlaying}
         currentSeconds={currentSeconds}
         totalDurationSeconds={totalDurationSeconds}
+        songBoundaries={songBoundaries}
         disabled={activeSongUrl === null}
         onTogglePlayback={onTogglePlayback}
         onSeek={onSeek}

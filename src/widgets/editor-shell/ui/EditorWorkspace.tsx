@@ -4,6 +4,7 @@ import { usePlaylistPlayer } from "../../../features/playlist-player/model/usePl
 import { usePlaylistAnalysis } from "../../../features/playlist-order/model/usePlaylistAnalysis.js";
 import { usePlaylistEditor } from "../../../features/playlist-order/model/usePlaylistEditor.js";
 import { TrackList } from "../../../features/playlist-order/ui/TrackList.js";
+import { OverlaysPanel } from "../../../features/overlays/ui/OverlaysPanel.js";
 import { TextLayersPanel } from "../../../features/text-layers/ui/TextLayersPanel.js";
 import { ThumbnailPickerPanel } from "../../../features/thumbnail-picker/ui/ThumbnailPickerPanel.js";
 import { formatDuration } from "../../../shared/lib/time.js";
@@ -43,7 +44,13 @@ export const EditorWorkspace = () => {
           songs={playlist.songs}
           selectedSongId={editor.selectedSongId}
           thumbnailUrls={editor.songThumbnailUrls}
-          onSelectSong={editor.selectSong}
+          onSelectSong={(songId) => {
+            editor.selectSong(songId);
+            const song = playlist.songs.find((candidate) => candidate.id === songId);
+            if (song !== undefined) {
+              player.playSong(song.startSeconds);
+            }
+          }}
           onMoveSong={editor.moveSong}
           onRemoveSong={editor.removeSong}
         />
@@ -52,8 +59,10 @@ export const EditorWorkspace = () => {
         <PreviewStage
           activeSongTitle={activeSongTitle}
           totalDurationSeconds={playlist.totalDurationSeconds}
+          songBoundaries={playlist.songs.map((song) => song.endSeconds)}
           backgroundPreview={editor.backgroundPreview}
           thumbnailUrl={activeThumbnailUrl}
+          overlays={editor.overlays}
           textLayers={editor.textLayers}
           selectedLayerId={editor.selectedLayerId}
           isPlaying={player.isPlaying}
@@ -89,7 +98,19 @@ export const EditorWorkspace = () => {
           onSaveTemplate={editor.saveTemplate}
           onLoadTemplate={editor.loadTemplate}
         />
-        <ExportPanel playlist={playlist} subtitleStyle={editor.subtitleStyle} customSubtitles={editor.customSubtitles} />
+        <OverlaysPanel
+          overlays={editor.overlays}
+          onAdd={editor.addOverlay}
+          onChange={editor.updateOverlay}
+          onRemove={editor.removeOverlay}
+          onMove={editor.moveOverlay}
+        />
+        <ExportPanel
+          playlist={playlist}
+          subtitleStyle={editor.subtitleStyle}
+          customSubtitles={editor.customSubtitles}
+          overlays={editor.overlays}
+        />
       </aside>
     </div>
   );

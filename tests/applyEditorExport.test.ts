@@ -13,7 +13,8 @@ const editorExport: EditorExport = {
     { fileName: "01-blue-hour.mp3", title: "푸른 시간" }
   ],
   text: { left: 960, bottom: 120, titleFontSize: 64, color: "#FF0000", align: "center", showTrackNumber: true },
-  subtitles: [{ text: "구독하기", left: 960, bottom: 300, fontSize: 30, color: "#FFFFFF", align: "center" }]
+  subtitles: [{ text: "구독하기", left: 960, bottom: 300, fontSize: 30, color: "#FFFFFF", align: "center" }],
+  overlays: [{ color: "#000000", opacity: 0.15 }]
 };
 
 describe("applyEditorExport", () => {

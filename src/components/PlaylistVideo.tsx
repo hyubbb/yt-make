@@ -1,12 +1,14 @@
 import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
 import { Background } from "./Background.js";
 import { CurrentSongTitle } from "./CurrentSongTitle.js";
+import { Overlays } from "./Overlays.js";
 import { SubtitleLayers } from "./SubtitleLayers.js";
 import type { PlaylistMetadata } from "../types.js";
 
 export const PlaylistVideo = (metadata: PlaylistMetadata) => (
   <AbsoluteFill>
     <Background background={metadata.background} config={metadata.config} />
+    <Overlays overlays={metadata.config.overlays} />
     {metadata.songs.map((song) => (
       <Sequence
         key={song.fileName}

@@ -1,5 +1,7 @@
 import { startTransition, useCallback, useMemo, useRef, useState } from "react";
 import type { SubtitleStyle, SongDraft } from "../../../entities/song/model/songTypes.js";
+import type { OverlayDraft } from "../../../entities/overlay/model/overlayTypes.js";
+import { createOverlayDraft, DEFAULT_OVERLAY_DRAFT } from "../../../entities/overlay/model/overlayTypes.js";
 import { TITLE_LAYER_ID } from "../../../entities/subtitle/model/subtitleTypes.js";
 import type { CustomSubtitle, TextLayer, TextLayerPatch } from "../../../entities/subtitle/model/subtitleTypes.js";
 import { parseTextTemplate, readStoredTemplate, storeTemplate } from "../../../entities/subtitle/model/textTemplate.js";
@@ -17,6 +19,8 @@ type BackgroundPreview = {
   readonly kind: "image" | "video";
 };
 
+export type OverlayPatch = Partial<Pick<OverlayDraft, "color" | "opacity">>;
+
 type UsePlaylistEditorResult = {
   readonly songs: readonly SongDraft[];
   readonly selectedSongId: string | null;
@@ -25,6 +29,7 @@ type UsePlaylistEditorResult = {
   readonly uploadStatus: string | null;
   readonly subtitleStyle: SubtitleStyle;
   readonly customSubtitles: readonly CustomSubtitle[];
+  readonly overlays: readonly OverlayDraft[];
   readonly addSongs: (files: FileList | null) => void;
   readonly setBackgroundFile: (file: File | null) => void;
   readonly setSongThumbnail: (songId: string, file: File | null) => void;
@@ -41,6 +46,10 @@ type UsePlaylistEditorResult = {
   readonly setShowTrackNumber: (showTrackNumber: boolean) => void;
   readonly measureTextLayer: (layerId: string, size: LayerSize) => void;
   readonly centerTextLayer: (layerId: string, axis: CenterAxis) => void;
+  readonly addOverlay: () => void;
+  readonly updateOverlay: (overlayId: string, patch: OverlayPatch) => void;
+  readonly removeOverlay: (overlayId: string) => void;
+  readonly moveOverlay: (fromIndex: number, toIndex: number) => void;
   readonly saveTemplate: () => TextTemplate;
   readonly loadTemplate: (file: File) => Promise<boolean>;
 };
@@ -87,6 +96,9 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
   const storedTemplate = useMemo(readStoredTemplate, []);
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>(storedTemplate?.subtitleStyle ?? initialSubtitleStyle);
   const [customSubtitles, setCustomSubtitles] = useState<readonly CustomSubtitle[]>(storedTemplate?.customSubtitles ?? []);
+  const [overlays, setOverlays] = useState<readonly OverlayDraft[]>(
+    storedTemplate?.overlays ?? [createOverlayDraft(DEFAULT_OVERLAY_DRAFT)]
+  );
   const [selectedLayerId, setSelectedLayerId] = useState<string>(TITLE_LAYER_ID);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
 
@@ -237,6 +249,24 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
     setSubtitleStyle((current) => ({ ...current, showTrackNumber }));
   }, []);
 
+  // ── 오버레이 ──────────────────────────────────────────────
+
+  const addOverlay = useCallback(() => {
+    setOverlays((current) => [...current, createOverlayDraft(DEFAULT_OVERLAY_DRAFT)]);
+  }, []);
+
+  const updateOverlay = useCallback((overlayId: string, patch: OverlayPatch) => {
+    setOverlays((current) => current.map((overlay) => (overlay.id === overlayId ? { ...overlay, ...patch } : overlay)));
+  }, []);
+
+  const removeOverlay = useCallback((overlayId: string) => {
+    setOverlays((current) => current.filter((overlay) => overlay.id !== overlayId));
+  }, []);
+
+  const moveOverlay = useCallback((fromIndex: number, toIndex: number) => {
+    setOverlays((current) => reorder(current, fromIndex, toIndex));
+  }, []);
+
   // ponytail: 크기는 렌더마다 바뀌므로 state 대신 ref에 담아 리렌더를 만들지 않습니다.
   const layerSizesRef = useRef<Record<string, LayerSize>>({});
 
@@ -261,10 +291,10 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
   );
 
   const saveTemplate = useCallback((): TextTemplate => {
-    const template: TextTemplate = { subtitleStyle, customSubtitles };
+    const template: TextTemplate = { subtitleStyle, customSubtitles, overlays };
     storeTemplate(template);
     return template;
-  }, [subtitleStyle, customSubtitles]);
+  }, [subtitleStyle, customSubtitles, overlays]);
 
   const loadTemplate = useCallback(async (file: File): Promise<boolean> => {
     const template = parseTextTemplate(await file.text());
@@ -273,6 +303,7 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
     }
     setSubtitleStyle(template.subtitleStyle);
     setCustomSubtitles(template.customSubtitles);
+    setOverlays(template.overlays ?? [createOverlayDraft(DEFAULT_OVERLAY_DRAFT)]);
     setSelectedLayerId(TITLE_LAYER_ID);
     storeTemplate(template);
     return true;
@@ -317,6 +348,7 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
       uploadStatus,
       subtitleStyle,
       customSubtitles,
+      overlays,
       addSongs,
       setBackgroundFile,
       setSongThumbnail,
@@ -333,6 +365,10 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
       setShowTrackNumber,
       measureTextLayer,
       centerTextLayer,
+      addOverlay,
+      updateOverlay,
+      removeOverlay,
+      moveOverlay,
       saveTemplate,
       loadTemplate
     }),
@@ -344,6 +380,7 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
       uploadStatus,
       subtitleStyle,
       customSubtitles,
+      overlays,
       addSongs,
       setBackgroundFile,
       setSongThumbnail,
@@ -359,6 +396,10 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
       setShowTrackNumber,
       measureTextLayer,
       centerTextLayer,
+      addOverlay,
+      updateOverlay,
+      removeOverlay,
+      moveOverlay,
       saveTemplate,
       loadTemplate
     ]

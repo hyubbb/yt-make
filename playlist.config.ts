@@ -12,7 +12,6 @@ export const playlistConfig = {
   },
   background: {
     directory: "public/background",
-    overlayOpacity: 0.15,
     objectFit: "cover"
   },
   text: {
@@ -26,15 +25,13 @@ export const playlistConfig = {
     textAlign: "center",
     showTrackNumber: false
   },
-  animation: {
-    fadeInFrames: 15,
-    fadeOutFrames: 15,
-    translateY: 12
-  },
   output: {
     videoPath: "output/playlist.mp4",
     chaptersPath: "output/chapters.txt"
   },
   songs: {},
-  subtitles: []
+  subtitles: [],
+  // 배경 위에 겹치는 오버레이. 기본으로 검정 15% 한 장을 둡니다.
+  // 편집 화면에서 색·투명도를 바꾸거나 지울 수 있습니다.
+  overlays: [{ color: "#000000", opacity: 0.15 }]
 } satisfies PlaylistConfig;

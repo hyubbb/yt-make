@@ -1,6 +1,7 @@
 import { Download, Film, FolderOpen, Repeat2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { PlaylistAnalysis } from "../../../entities/playlist/model/playlistTypes.js";
+import type { OverlayDraft } from "../../../entities/overlay/model/overlayTypes.js";
 import type { SubtitleStyle } from "../../../entities/song/model/songTypes.js";
 import type { CustomSubtitle } from "../../../entities/subtitle/model/subtitleTypes.js";
 import { formatDuration } from "../../../shared/lib/time.js";
@@ -12,6 +13,7 @@ type ExportPanelProps = {
   readonly playlist: PlaylistAnalysis;
   readonly subtitleStyle: SubtitleStyle;
   readonly customSubtitles: readonly CustomSubtitle[];
+  readonly overlays: readonly OverlayDraft[];
 };
 
 type RenderProgress = {
@@ -41,13 +43,13 @@ const buttonClass =
 const renderButtonClass =
   "flex items-center justify-center gap-1.5 rounded-md border border-transparent bg-[var(--accent)] px-2 py-2 text-[12px] font-[510] text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50";
 
-export const ExportPanel = ({ playlist, subtitleStyle, customSubtitles }: ExportPanelProps) => {
+export const ExportPanel = ({ playlist, subtitleStyle, customSubtitles, overlays }: ExportPanelProps) => {
   const [isRendering, setIsRendering] = useState(false);
   const [renderMessage, setRenderMessage] = useState<string | null>(null);
   const [progress, setProgress] = useState<RenderProgress>({ running: false, ratio: 0, label: "" });
   const [outputDirectory, setOutputDirectory] = useState(() => globalThis.localStorage?.getItem(OUTPUT_DIRECTORY_KEY) ?? "");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const editorExport = buildEditorExport({ playlist, subtitleStyle, customSubtitles });
+  const editorExport = buildEditorExport({ playlist, subtitleStyle, customSubtitles, overlays });
 
   // 렌더링은 Chromium과 FFmpeg이 필요해 dev 서버에서만 동작합니다. 정적 배포본에서는 숨깁니다.
   const canRender = import.meta.env.DEV;

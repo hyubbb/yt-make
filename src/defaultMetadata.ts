@@ -29,7 +29,6 @@ export const defaultMetadata = {
     },
     background: {
       directory: "public/background",
-      overlayOpacity: 0.15,
       objectFit: "cover"
     },
     text: {
@@ -43,16 +42,12 @@ export const defaultMetadata = {
       textAlign: "center",
       showTrackNumber: false
     },
-    animation: {
-      fadeInFrames: 15,
-      fadeOutFrames: 15,
-      translateY: 12
-    },
     output: {
       videoPath: "output/playlist.mp4",
       chaptersPath: "output/chapters.txt"
     },
     songs: {},
-    subtitles: []
+    subtitles: [],
+    overlays: [{ color: "#000000", opacity: 0.15 }]
   }
 } satisfies PlaylistMetadata;

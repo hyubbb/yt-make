@@ -21,12 +21,6 @@ export const Background = ({ background, config }: BackgroundProps) => {
         </Loop>
       ) : null}
       {background.kind === "image" ? <Img src={staticFile(background.src)} style={mediaStyle} /> : null}
-      <AbsoluteFill
-        style={{
-          backgroundColor: "black",
-          opacity: config.background.overlayOpacity
-        }}
-      />
     </AbsoluteFill>
   );
 };
