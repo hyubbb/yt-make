@@ -1,7 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { cpus } from "node:os";
 import path from "node:path";
-import { bundle } from "@remotion/bundler";
 import type { WebpackConfiguration } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import { playlistMetadataSchema } from "../src/types.js";
@@ -9,8 +8,10 @@ import { generateChapters } from "../src/utils/generateChapters.js";
 import { withTimestamp } from "../src/utils/paths.js";
 import { readJsonFile } from "../src/utils/readJsonFile.js";
 import { parseRepeatCount, repeatPlaylist } from "../src/utils/repeatPlaylist.js";
+import { bundleWithCache } from "./bundleCache.js";
 import { reportProgress } from "./renderProgress.js";
 import { renderWithStillFrames } from "./renderStillPipeline.js";
+import { chooseVideoEncoder } from "./videoEncoder.js";
 
 const COMPOSITION_ID = "PlaylistVideo";
 const GENERATED_METADATA_PATH = "generated/playlist.json";
@@ -53,10 +54,12 @@ export const renderPlaylist = async (): Promise<void> => {
 
   reportProgress(0.02, "준비 중");
 
-  const serveUrl = await bundle({
-    entryPoint: path.resolve("src/index.ts"),
+  const serveUrl = await bundleWithCache({
+    entryPoint: "src/index.ts",
     webpackOverride: withTypeScriptImportAliases
   });
+
+  reportProgress(0.08, "준비 중");
 
   const composition = await selectComposition({
     serveUrl,
@@ -66,6 +69,7 @@ export const renderPlaylist = async (): Promise<void> => {
 
   // 배경이 정지 화면이면 곡 수만큼만 그리면 됩니다. 동영상 배경은 매 프레임이 달라 기존 경로를 씁니다.
   if (metadata.background.kind === "video") {
+    const encoder = chooseVideoEncoder();
     await renderMedia({
       serveUrl,
       composition,
@@ -76,6 +80,7 @@ export const renderPlaylist = async (): Promise<void> => {
       x264Preset: "veryfast",
       jpegQuality: 80,
       crf: 23,
+      hardwareAcceleration: encoder.remotionHardwareAcceleration,
       onProgress: ({ progress }) => reportProgress(0.1 + progress * 0.9, "영상 렌더링")
     });
   } else {

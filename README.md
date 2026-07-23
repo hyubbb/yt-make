@@ -107,6 +107,25 @@ npm run render
 npm run generate
 ```
 
+## 렌더 성능 옵션
+
+렌더 파이프라인은 다음 환경 변수를 이해합니다.
+
+```bash
+# 정지 화면 배경일 때 하드웨어 인코더(VideoToolbox)로 인코딩. Apple Silicon에서 유효.
+PLAYLIST_VIDEO_ENCODER=videotoolbox npm run render
+
+# 하드웨어 인코더 비트레이트 (기본 6M).
+PLAYLIST_VIDEO_BITRATE=8M PLAYLIST_VIDEO_ENCODER=videotoolbox npm run render
+```
+
+캐시는 다음과 같이 동작합니다.
+
+- **번들 캐시** — `src`, `public`, `playlist.config.ts`가 안 바뀌면 지난 번 Remotion 번들(`generated/remotion-bundle`)을 그대로 다시 씁니다.
+- **프레임 캐시** — 곡·텍스트·배경 설정을 해시로 묶어 `generated/frame-cache`에 프레임을 남겨 둡니다. 파라미터가 바뀐 곡의 프레임만 다시 그립니다.
+- **오디오** — mp4 컨테이너 호환을 위해 항상 AAC 192k로 재인코딩합니다.
+
+
 `npm run render`와 `npm run generate`는 먼저 `prepare`를 실행한 뒤 영상을 만듭니다.
 
 ## 편집 화면 결과를 영상에 반영하기
