@@ -21,4 +21,6 @@ export type SubtitleStyle = {
   readonly align: "left" | "center" | "right";
   /** 곡 제목 앞에 "1. " 처럼 순번을 붙일지 여부. */
   readonly showTrackNumber: boolean;
+  /** 곡 제목과 아티스트에 쓰는 CSS `font-family` 값. */
+  readonly fontFamily: string;
 };

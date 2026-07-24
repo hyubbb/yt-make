@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { TextLayer } from "../../../entities/subtitle/model/subtitleTypes.js";
 import { VIDEO_WIDTH, anchorTranslateX } from "../../../shared/lib/dragPosition.js";
 import type { DragPosition, LayerSize } from "../../../shared/lib/dragPosition.js";
+import { resolveFontFamily } from "../../../shared/lib/fonts.js";
 import { useDragPosition } from "../../../shared/lib/useDragPosition.js";
 
 type TextLayerOverlayProps = {
@@ -59,7 +60,7 @@ export const TextLayerOverlay = ({ layer, text, isSelected, onSelect, onMove, on
         // 무대 폭 기준(cqw)이라야 렌더러의 `fontSize / 1920` 비율과 정확히 같아집니다.
         // vw(뷰포트 기준)나 clamp 상·하한을 쓰면 프리뷰와 결과물의 크기가 어긋납니다.
         fontSize: `${(layer.fontSize / 1920) * 100}cqw`,
-        fontFamily: "Inter, Arial, sans-serif",
+        fontFamily: resolveFontFamily(layer.fontFamily),
         fontWeight: layer.editable ? 510 : 700,
         lineHeight: layer.editable ? 1.25 : 1.08,
         // 렌더러와 같은 값이어야 긴 텍스트의 줄바꿈 지점이 일치합니다.

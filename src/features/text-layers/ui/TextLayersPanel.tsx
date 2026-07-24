@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import type { TextLayer, TextLayerPatch } from "../../../entities/subtitle/model/subtitleTypes.js";
 import type { TextTemplate } from "../../../entities/subtitle/model/textTemplate.js";
 import type { CenterAxis } from "../../../shared/lib/dragPosition.js";
+import { AVAILABLE_FONTS } from "../../../shared/lib/fonts.js";
 import { Field } from "../../../shared/ui/Field.js";
 import { NumberControl } from "../../../shared/ui/NumberControl.js";
 import { Panel } from "../../../shared/ui/Panel.js";
@@ -249,6 +250,20 @@ export const TextLayersPanel = ({
                 <option value="left">왼쪽</option>
                 <option value="center">가운데</option>
                 <option value="right">오른쪽</option>
+              </select>
+            </Field>
+            <Field label="폰트">
+              <select
+                value={selected.fontFamily}
+                onChange={(event) => onChange(selected.id, { fontFamily: event.currentTarget.value })}
+                className="rounded-md border border-[var(--border-default)] bg-[rgba(255,255,255,0.03)] px-2 py-2 text-[13px] text-[var(--text-primary)]"
+                style={{ fontFamily: selected.fontFamily }}
+              >
+                {AVAILABLE_FONTS.map((font) => (
+                  <option key={font.id} value={font.family} style={{ fontFamily: font.family }}>
+                    {font.label}
+                  </option>
+                ))}
               </select>
             </Field>
           </div>

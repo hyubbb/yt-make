@@ -9,6 +9,7 @@ export type CustomSubtitle = {
   readonly fontSize: number;
   readonly color: string;
   readonly align: "left" | "center" | "right";
+  readonly fontFamily: string;
 };
 
 /** 곡 제목과 서브타이틀을 하나의 목록으로 다루기 위한 뷰 모델. */
@@ -24,6 +25,7 @@ export type TextLayer = {
   readonly fontSize: number;
   readonly color: string;
   readonly align: "left" | "center" | "right";
+  readonly fontFamily: string;
 };
 
 export type TextLayerPatch = Partial<Omit<TextLayer, "id" | "label" | "editable">>;

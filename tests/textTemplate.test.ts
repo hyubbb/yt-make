@@ -7,10 +7,14 @@ const validTemplate = {
 };
 
 describe("parseTextTemplate", () => {
-  it("accepts a valid template and fills in showTrackNumber for older files", () => {
+  it("accepts a valid template and fills in defaults (showTrackNumber, fontFamily) for older files", () => {
     expect(parseTextTemplate(JSON.stringify(validTemplate))).toEqual({
-      ...validTemplate,
-      subtitleStyle: { ...validTemplate.subtitleStyle, showTrackNumber: false }
+      subtitleStyle: {
+        ...validTemplate.subtitleStyle,
+        showTrackNumber: false,
+        fontFamily: "Inter, Arial, sans-serif"
+      },
+      customSubtitles: [{ ...validTemplate.customSubtitles[0], fontFamily: "Inter, Arial, sans-serif" }]
     });
   });
 

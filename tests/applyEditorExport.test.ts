@@ -31,6 +31,18 @@ describe("applyEditorExport", () => {
   it("returns the config untouched when there is no editor export", () => {
     expect(applyEditorExport(config, null)).toEqual(config);
   });
+
+  it("overrides text.fontFamily when provided", () => {
+    const withFont: EditorExport = {
+      ...editorExport,
+      text: { ...editorExport.text, fontFamily: "'DM Serif Text', serif" }
+    };
+    expect(applyEditorExport(config, withFont).text.fontFamily).toBe("'DM Serif Text', serif");
+  });
+
+  it("keeps the config font family when the editor export omits fontFamily", () => {
+    expect(applyEditorExport(config, editorExport).text.fontFamily).toBe(config.text.fontFamily);
+  });
 });
 
 describe("orderAudioFiles", () => {

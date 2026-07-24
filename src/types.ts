@@ -8,13 +8,18 @@ export const overlayLayerSchema = z.object({
   opacity: z.number().min(0).max(1)
 });
 
+// 폰트는 CSS `font-family` 문자열입니다. 편집 화면 드롭다운의 옵션 중 하나가 실려 옵니다.
+// 이전 저장본에는 없을 수 있어 optional로 두고 렌더러가 기본값을 채워 씁니다.
+const fontFamilyField = z.string().min(1).optional();
+
 export const subtitleLayerSchema = z.object({
   text: z.string(),
   left: z.number(),
   bottom: z.number(),
   fontSize: z.number().positive(),
   color: z.string().min(1),
-  align: textAlignSchema
+  align: textAlignSchema,
+  fontFamily: fontFamilyField
 });
 
 export const songOverrideSchema = z.object({
@@ -46,7 +51,9 @@ export const playlistConfigSchema = z.object({
     color: z.string().min(1),
     textAlign: textAlignSchema,
     // 기존 설정 파일과의 호환을 위해 기본값을 둡니다.
-    showTrackNumber: z.boolean().default(false)
+    showTrackNumber: z.boolean().default(false),
+    // 곡 제목과 아티스트에 쓰는 폰트. 없으면 렌더러 기본값(Inter)을 씁니다.
+    fontFamily: fontFamilyField
   }),
   output: z.object({
     videoPath: z.string().min(1),
@@ -109,7 +116,8 @@ export const editorExportSchema = z.object({
     titleFontSize: z.number().positive(),
     color: z.string().min(1),
     align: textAlignSchema,
-    showTrackNumber: z.boolean()
+    showTrackNumber: z.boolean(),
+    fontFamily: fontFamilyField
   }),
   subtitles: z.array(subtitleLayerSchema),
   // 이전 편집 JSON에는 이 필드가 없을 수 있으니 기본값을 둡니다.

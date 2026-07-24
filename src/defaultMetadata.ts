@@ -40,7 +40,8 @@ export const defaultMetadata = {
       artistFontSize: 26,
       color: "#FFFFFF",
       textAlign: "center",
-      showTrackNumber: false
+      showTrackNumber: false,
+      fontFamily: "Inter, Arial, sans-serif"
     },
     output: {
       videoPath: "output/playlist.mp4",

@@ -10,6 +10,9 @@ export const applyEditorExport = (config: PlaylistConfig, editorExport: EditorEx
     editorExport.songs.map((song) => [song.fileName, { ...config.songs[song.fileName], title: song.title }])
   );
 
+  // fontFamily는 optional이라 undefined면 기존 값을 유지합니다. exactOptionalPropertyTypes 대응.
+  const nextTextFontFamily = editorExport.text.fontFamily ?? config.text.fontFamily;
+
   return {
     ...config,
     text: {
@@ -18,7 +21,8 @@ export const applyEditorExport = (config: PlaylistConfig, editorExport: EditorEx
       titleFontSize: editorExport.text.titleFontSize,
       color: editorExport.text.color,
       textAlign: editorExport.text.align,
-      showTrackNumber: editorExport.text.showTrackNumber
+      showTrackNumber: editorExport.text.showTrackNumber,
+      ...(nextTextFontFamily === undefined ? {} : { fontFamily: nextTextFontFamily })
     },
     subtitles: editorExport.subtitles,
     overlays: editorExport.overlays,

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { SubtitleStyle } from "../../song/model/songTypes.js";
 import type { OverlayDraft } from "../../overlay/model/overlayTypes.js";
 import { createOverlayDraft } from "../../overlay/model/overlayTypes.js";
+import { DEFAULT_FONT_FAMILY } from "../../../shared/lib/fonts.js";
 import type { CustomSubtitle } from "./subtitleTypes.js";
 
 const alignSchema = z.enum(["left", "center", "right"]);
@@ -20,7 +21,8 @@ const templateSchema = z.object({
     color: z.string(),
     align: alignSchema,
     // 이전에 저장한 템플릿에는 없는 필드라 기본값을 둡니다.
-    showTrackNumber: z.boolean().default(false)
+    showTrackNumber: z.boolean().default(false),
+    fontFamily: z.string().min(1).default(DEFAULT_FONT_FAMILY)
   }),
   customSubtitles: z.array(
     z.object({
@@ -31,7 +33,8 @@ const templateSchema = z.object({
       bottom: z.number(),
       fontSize: z.number().positive(),
       color: z.string(),
-      align: alignSchema
+      align: alignSchema,
+      fontFamily: z.string().min(1).default(DEFAULT_FONT_FAMILY)
     })
   ),
   // 이전 템플릿에는 오버레이 필드가 없을 수 있습니다.

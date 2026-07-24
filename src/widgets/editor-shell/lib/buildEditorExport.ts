@@ -26,7 +26,8 @@ export const buildEditorExport = ({
     titleFontSize: subtitleStyle.titleFontSize,
     color: subtitleStyle.color,
     align: subtitleStyle.align,
-    showTrackNumber: subtitleStyle.showTrackNumber
+    showTrackNumber: subtitleStyle.showTrackNumber,
+    fontFamily: subtitleStyle.fontFamily
   },
   subtitles: customSubtitles
     .filter((subtitle) => subtitle.enabled && subtitle.text.trim().length > 0)
@@ -36,7 +37,8 @@ export const buildEditorExport = ({
       bottom: subtitle.bottom,
       fontSize: subtitle.fontSize,
       color: subtitle.color,
-      align: subtitle.align
+      align: subtitle.align,
+      fontFamily: subtitle.fontFamily
     })),
   overlays: overlays.map((overlay) => ({ color: overlay.color, opacity: overlay.opacity }))
 });

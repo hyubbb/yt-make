@@ -11,6 +11,7 @@ import type { CenterAxis, LayerSize } from "../../../shared/lib/dragPosition.js"
 import { canUploadMedia, uploadMedia } from "../../media-import/api/uploadMedia.js";
 import type { UploadTarget } from "../../media-import/api/uploadMedia.js";
 import { isAudioFile, isImageFile, isVideoFile } from "../../../shared/lib/fileGuards.js";
+import { DEFAULT_FONT_FAMILY } from "../../../shared/lib/fonts.js";
 import { reorder } from "../../../shared/lib/reorder.js";
 
 type ObjectUrlMap = Readonly<Record<string, string>>;
@@ -61,7 +62,8 @@ const initialSubtitleStyle: SubtitleStyle = {
   artistFontSize: 26,
   color: "#FFFFFF",
   align: "center",
-  showTrackNumber: false
+  showTrackNumber: false,
+  fontFamily: DEFAULT_FONT_FAMILY
 };
 
 const fileKey = (file: File): string => `${file.name}-${file.size}-${file.lastModified}`;
@@ -78,7 +80,8 @@ const createSubtitle = (): CustomSubtitle => ({
   bottom: 180,
   fontSize: 30,
   color: "#FFFFFF",
-  align: "center"
+  align: "center",
+  fontFamily: DEFAULT_FONT_FAMILY
 });
 
 const revokeObjectUrl = (url: string | null): void => {
@@ -223,7 +226,8 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
         bottom: patch.bottom ?? current.bottom,
         titleFontSize: patch.fontSize ?? current.titleFontSize,
         color: patch.color ?? current.color,
-        align: patch.align ?? current.align
+        align: patch.align ?? current.align,
+        fontFamily: patch.fontFamily ?? current.fontFamily
       }));
       return;
     }
@@ -321,7 +325,8 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
         bottom: subtitleStyle.bottom,
         fontSize: subtitleStyle.titleFontSize,
         color: subtitleStyle.color,
-        align: subtitleStyle.align
+        align: subtitleStyle.align,
+        fontFamily: subtitleStyle.fontFamily
       },
       ...customSubtitles.map((subtitle, index) => ({
         id: subtitle.id,
@@ -333,7 +338,8 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
         bottom: subtitle.bottom,
         fontSize: subtitle.fontSize,
         color: subtitle.color,
-        align: subtitle.align
+        align: subtitle.align,
+        fontFamily: subtitle.fontFamily
       }))
     ],
     [subtitleStyle, customSubtitles]

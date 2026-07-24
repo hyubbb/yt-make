@@ -1,6 +1,7 @@
 import { useCurrentFrame } from "remotion";
 import { formatTitleWithTrackNumber } from "../entities/song/model/title.js";
 import { anchorTranslateX } from "../shared/lib/dragPosition.js";
+import { resolveFontFamily } from "../shared/lib/fonts.js";
 import type { PlaylistConfig, PlaylistSong } from "../types.js";
 
 type CurrentSongTitleProps = {
@@ -28,7 +29,7 @@ export const CurrentSongTitle = ({ songs, config }: CurrentSongTitleProps) => {
         transform: `translateX(${anchorTranslateX(config.text.textAlign)})`,
         textShadow: "0 3px 18px rgba(0, 0, 0, 0.72)",
         maxWidth: "60%",
-        fontFamily: "Inter, Arial, sans-serif"
+        fontFamily: resolveFontFamily(config.text.fontFamily)
       }}
     >
       <div style={{ fontSize: config.text.titleFontSize, fontWeight: 700, lineHeight: 1.08 }}>
