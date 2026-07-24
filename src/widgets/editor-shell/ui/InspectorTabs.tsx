@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 export type InspectorTab = {
@@ -20,6 +20,9 @@ const readStored = (storageKey: string | undefined): string | null =>
 /**
  * 프리뷰 아래 두는 도구 탭. 텍스트/오버레이/썸네일/내보내기를 한 자리에 모아
  * 사이드바 세로 스크롤 없이 접근할 수 있게 합니다.
+ *
+ * 사용자가 탭을 바꿀 때는 부드럽게 탭 자체로 스크롤을 옮겨 컨텐츠가 항상 보이게 합니다.
+ * 최초 마운트 때는 스크롤을 건드리지 않아 사용자의 초기 프리뷰 화면을 방해하지 않습니다.
  */
 export const InspectorTabs = ({ tabs, storageKey }: InspectorTabsProps) => {
   const [activeKey, setActiveKey] = useState<string>(() => {
@@ -29,6 +32,17 @@ export const InspectorTabs = ({ tabs, storageKey }: InspectorTabsProps) => {
     }
     return tabs[0]?.key ?? "";
   });
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const initialKeyRef = useRef<string>(activeKey);
+
+  useEffect(() => {
+    if (activeKey === initialKeyRef.current) {
+      // 마운트 직후 첫 값에는 반응하지 않습니다.
+      return;
+    }
+    containerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [activeKey]);
 
   const select = useCallback(
     (key: string) => {
@@ -43,7 +57,7 @@ export const InspectorTabs = ({ tabs, storageKey }: InspectorTabsProps) => {
   const active = tabs.find((tab) => tab.key === activeKey) ?? tabs[0] ?? null;
 
   return (
-    <div className="grid gap-3">
+    <div ref={containerRef} className="grid gap-3">
       <div
         role="tablist"
         className="flex gap-1 rounded-md border border-[var(--border-default)] bg-[rgba(255,255,255,0.02)] p-1"

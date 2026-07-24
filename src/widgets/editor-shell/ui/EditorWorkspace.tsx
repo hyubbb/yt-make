@@ -1,5 +1,6 @@
 import { Download, Image as ImageIcon, Layers, PanelLeftClose, PanelLeftOpen, Type } from "lucide-react";
 import { useCallback, useState } from "react";
+import type { CSSProperties } from "react";
 import { formatTitleWithTrackNumber } from "../../../entities/song/model/title.js";
 import { MediaImportPanel } from "../../../features/media-import/ui/MediaImportPanel.js";
 import { usePlaylistPlayer } from "../../../features/playlist-player/model/usePlaylistPlayer.js";
@@ -120,8 +121,8 @@ export const EditorWorkspace = () => {
 
   return (
     <div
-      className="grid min-h-0 gap-4"
-      style={{ gridTemplateColumns: sidebarCollapsed ? "40px minmax(0,1fr)" : "320px minmax(0,1fr)" }}
+      className="workspace-grid"
+      style={{ "--sidebar-w": sidebarCollapsed ? "40px" : "320px" } as CSSProperties}
     >
       {sidebarCollapsed ? (
         <aside className="flex flex-col items-center gap-2">
@@ -134,6 +135,15 @@ export const EditorWorkspace = () => {
           >
             <PanelLeftOpen size={16} strokeWidth={1.8} />
           </button>
+          {playlist.songs.length > 0 ? (
+            <span
+              aria-label={`곡 ${playlist.songs.length}개`}
+              title={`곡 ${playlist.songs.length}개`}
+              className="rounded-full border border-[var(--border-default)] bg-[rgba(255,255,255,0.03)] px-1.5 py-0.5 text-[10px] font-[510] text-[var(--text-secondary)]"
+            >
+              {playlist.songs.length}
+            </span>
+          ) : null}
         </aside>
       ) : (
         <aside className="grid min-h-0 content-start gap-3 overflow-auto">

@@ -56,3 +56,21 @@ select:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/**
+ * 편집 화면 그리드
+ * 좁은 화면: 세로로 스택 (사이드바가 프리뷰 위에)
+ * lg 이상: 사이드바 + 메인 두 컬럼. 사이드바 폭은 --sidebar-w 변수로 인라인 지정.
+ */
+.workspace-grid {
+  display: grid;
+  gap: 1rem;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .workspace-grid {
+    grid-template-columns: var(--sidebar-w, 320px) minmax(0, 1fr);
+  }
+}
