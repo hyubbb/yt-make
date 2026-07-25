@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -47,24 +48,51 @@ type RenderProgress = {
   running: boolean;
   ratio: number;
   label: string;
+  /** 가장 최근에 성공적으로 만든 결과 파일의 절대 경로. */
+  lastRenderedPath: string | null;
+  /** 가장 최근 성공 렌더의 완료 시각(ISO). */
+  lastCompletedAt: string | null;
+  /** 가장 최근 실패·취소 메시지. 성공하면 다시 null. */
+  lastError: string | null;
 };
 
 // ponytail: 로컬 단일 사용자 도구라 진행 상황은 모듈 변수 하나로 충분합니다.
-const progress: RenderProgress = { running: false, ratio: 0, label: "" };
+const progress: RenderProgress = {
+  running: false,
+  ratio: 0,
+  label: "",
+  lastRenderedPath: null,
+  lastCompletedAt: null,
+  lastError: null
+};
+
+/** 현재 돌고 있는 자식 프로세스. 취소용. detached 그룹으로 spawn하므로 그룹 전체를 kill 합니다. */
+let currentChild: ChildProcess | null = null;
 
 type RenderOptions = {
   readonly repeat: number;
   readonly outputDirectory: string;
 };
 
-/** 렌더 결과 파일명에는 시각이 붙으므로, 스크립트가 알려 주는 경로를 그대로 읽어 돌려줍니다. */
-const runRender = async ({ repeat, outputDirectory }: RenderOptions): Promise<string> =>
+type RenderResult = {
+  readonly path: string;
+  readonly cancelled: boolean;
+};
+
+/**
+ * 렌더 결과 파일명에는 시각이 붙으므로 스크립트가 알려 주는 경로를 그대로 읽어 돌려줍니다.
+ * 자식은 `detached: true`로 새 프로세스 그룹으로 띄워, 취소 시 그룹 전체를 kill 합니다.
+ * `npm run render`는 다시 `tsx` 등의 손자 프로세스를 만들어 orphan이 될 수 있기 때문입니다.
+ */
+const runRender = async ({ repeat, outputDirectory }: RenderOptions): Promise<RenderResult> =>
   new Promise((resolve, reject) => {
     const child = spawn("npm", ["run", "render"], {
       stdio: ["inherit", "pipe", "inherit"],
       shell: false,
+      detached: true,
       env: { ...process.env, PLAYLIST_REPEAT: String(repeat), PLAYLIST_OUTPUT_DIR: outputDirectory }
     });
+    currentChild = child;
     let renderedPath = "";
 
     child.stdout.on("data", (chunk: Buffer) => {
@@ -90,11 +118,55 @@ const runRender = async ({ repeat, outputDirectory }: RenderOptions): Promise<st
       }
     });
 
-    child.on("error", reject);
-    child.on("close", (code) =>
-      code === 0 ? resolve(renderedPath) : reject(new Error(`npm run render 실패 (exit ${code})`))
-    );
+    child.on("error", (error) => {
+      currentChild = null;
+      reject(error);
+    });
+    child.on("close", (code, signal) => {
+      currentChild = null;
+      // 사용자가 취소하면 그룹 전체에 SIGTERM을 보내므로 signal이 붙어 옵니다.
+      if (signal !== null) {
+        resolve({ path: "", cancelled: true });
+        return;
+      }
+      if (code === 0) {
+        resolve({ path: renderedPath, cancelled: false });
+        return;
+      }
+      reject(new Error(`npm run render 실패 (exit ${code})`));
+    });
   });
+
+/**
+ * 현재 자식 프로세스와 그 하위(tsx, node, Chromium 등)를 함께 종료합니다.
+ * SIGTERM만으로는 tsx 아래의 node/Chromium이 잘 안 죽는 경우가 있어 3초 뒤 SIGKILL로
+ * 강제 종료를 예약합니다. 그 사이에 정상 종료되면 두 번째 kill은 ESRCH로 조용히 실패합니다.
+ */
+const CANCEL_FORCE_KILL_MS = 3000;
+
+const cancelCurrentRender = (): boolean => {
+  const child = currentChild;
+  if (child === null || child.pid === undefined) {
+    return false;
+  }
+  const pid = child.pid;
+  try {
+    // 음수 pid는 프로세스 그룹 전체를 대상으로 합니다. detached 자식이 그룹 리더.
+    process.kill(-pid, "SIGTERM");
+  } catch {
+    return false;
+  }
+  setTimeout(() => {
+    try {
+      // 존재 확인. ESRCH면 이미 정리됨.
+      process.kill(-pid, 0);
+      process.kill(-pid, "SIGKILL");
+    } catch {
+      // 이미 죽음.
+    }
+  }, CANCEL_FORCE_KILL_MS);
+  return true;
+};
 
 const sendJson = (response: ServerResponse, status: number, message: string): void => {
   response.statusCode = status;
@@ -158,9 +230,6 @@ export const devApiPlugin = (): Plugin => ({
   name: "playlist-dev-api",
   apply: "serve",
   configureServer(server) {
-    // ponytail: 로컬 단일 사용자 도구라 동시 렌더는 플래그 하나로 막습니다.
-    let rendering = false;
-
     server.middlewares.use("/api/upload", (request, response, next) => {
       if (request.method !== "POST") {
         next();
@@ -186,10 +255,25 @@ export const devApiPlugin = (): Plugin => ({
     });
 
     // 편집 화면이 1초마다 물어 보는 진행 상황입니다.
+    // 브라우저가 새로고침으로 열려도 이 응답을 보고 진행 중 상태·최근 결과를 되찾습니다.
     server.middlewares.use("/api/render/progress", (request, response) => {
       response.statusCode = 200;
       response.setHeader("content-type", "application/json");
       response.end(JSON.stringify(progress));
+    });
+
+    server.middlewares.use("/api/render/cancel", (request, response, next) => {
+      if (request.method !== "POST") {
+        next();
+        return;
+      }
+
+      if (!progress.running) {
+        sendJson(response, 404, "취소할 렌더가 없습니다.");
+        return;
+      }
+      const killed = cancelCurrentRender();
+      sendJson(response, killed ? 200 : 500, killed ? "취소 요청을 보냈습니다." : "취소에 실패했습니다.");
     });
 
     server.middlewares.use("/api/render", (request, response, next) => {
@@ -199,15 +283,15 @@ export const devApiPlugin = (): Plugin => ({
       }
 
       void (async () => {
-        if (rendering) {
+        if (progress.running) {
           sendJson(response, 409, "이미 렌더링이 진행 중입니다.");
           return;
         }
 
-        rendering = true;
         progress.running = true;
         progress.ratio = 0;
         progress.label = "시작하는 중";
+        progress.lastError = null;
         try {
           const url = new URL(request.url ?? "", "http://localhost");
           const repeat = Number(url.searchParams.get("repeat") ?? "1");
@@ -215,12 +299,21 @@ export const devApiPlugin = (): Plugin => ({
           const editorExport = editorExportSchema.parse(JSON.parse((await readBody(request)).toString("utf8")));
           await mkdir(path.dirname(EDITOR_EXPORT_PATH), { recursive: true });
           await writeFile(EDITOR_EXPORT_PATH, `${JSON.stringify(editorExport, null, 2)}\n`);
-          const renderedPath = await runRender({ repeat: Number.isFinite(repeat) ? repeat : 1, outputDirectory });
-          sendJson(response, 200, renderedPath.length > 0 ? renderedPath : "output/");
+          const result = await runRender({ repeat: Number.isFinite(repeat) ? repeat : 1, outputDirectory });
+
+          if (result.cancelled) {
+            progress.lastError = "사용자가 취소했습니다.";
+            sendJson(response, 499, "취소됨");
+            return;
+          }
+
+          progress.lastRenderedPath = result.path.length > 0 ? result.path : progress.lastRenderedPath;
+          progress.lastCompletedAt = new Date().toISOString();
+          sendJson(response, 200, result.path.length > 0 ? result.path : "output/");
         } catch (error) {
-          sendJson(response, 500, error instanceof Error ? error.message : "알 수 없는 오류");
+          progress.lastError = error instanceof Error ? error.message : "알 수 없는 오류";
+          sendJson(response, 500, progress.lastError);
         } finally {
-          rendering = false;
           progress.running = false;
         }
       })();
