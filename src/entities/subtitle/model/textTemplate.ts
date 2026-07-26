@@ -22,7 +22,8 @@ const templateSchema = z.object({
     align: alignSchema,
     // 이전에 저장한 템플릿에는 없는 필드라 기본값을 둡니다.
     showTrackNumber: z.boolean().default(false),
-    fontFamily: z.string().min(1).default(DEFAULT_FONT_FAMILY)
+    fontFamily: z.string().min(1).default(DEFAULT_FONT_FAMILY),
+    enabled: z.boolean().default(true)
   }),
   customSubtitles: z.array(
     z.object({

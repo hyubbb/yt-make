@@ -27,7 +27,8 @@ export const buildEditorExport = ({
     color: subtitleStyle.color,
     align: subtitleStyle.align,
     showTrackNumber: subtitleStyle.showTrackNumber,
-    fontFamily: subtitleStyle.fontFamily
+    fontFamily: subtitleStyle.fontFamily,
+    enabled: subtitleStyle.enabled
   },
   subtitles: customSubtitles
     .filter((subtitle) => subtitle.enabled && subtitle.text.trim().length > 0)

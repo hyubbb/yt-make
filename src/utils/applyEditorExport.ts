@@ -22,6 +22,7 @@ export const applyEditorExport = (config: PlaylistConfig, editorExport: EditorEx
       color: editorExport.text.color,
       textAlign: editorExport.text.align,
       showTrackNumber: editorExport.text.showTrackNumber,
+      enabled: editorExport.text.enabled,
       ...(nextTextFontFamily === undefined ? {} : { fontFamily: nextTextFontFamily })
     },
     subtitles: editorExport.subtitles,

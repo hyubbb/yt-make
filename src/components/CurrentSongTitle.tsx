@@ -14,7 +14,7 @@ export const CurrentSongTitle = ({ songs, config }: CurrentSongTitleProps) => {
   const currentSeconds = frame / config.video.fps;
   const song = songs.find((candidate) => currentSeconds >= candidate.startSeconds && currentSeconds < candidate.endSeconds);
 
-  if (song === undefined) {
+  if (song === undefined || config.text.enabled === false) {
     return null;
   }
 

@@ -63,7 +63,8 @@ const initialSubtitleStyle: SubtitleStyle = {
   color: "#FFFFFF",
   align: "center",
   showTrackNumber: false,
-  fontFamily: DEFAULT_FONT_FAMILY
+  fontFamily: DEFAULT_FONT_FAMILY,
+  enabled: true
 };
 
 const fileKey = (file: File): string => `${file.name}-${file.size}-${file.lastModified}`;
@@ -219,7 +220,7 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
 
   const updateTextLayer = useCallback((layerId: string, patch: TextLayerPatch) => {
     if (layerId === TITLE_LAYER_ID) {
-      // 곡 제목 레이어는 텍스트와 표시 여부를 편집할 수 없습니다.
+      // 곡 제목 레이어는 텍스트만 편집할 수 없습니다. 표시 여부(enabled)는 토글 가능합니다.
       setSubtitleStyle((current) => ({
         ...current,
         left: patch.left ?? current.left,
@@ -227,7 +228,8 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
         titleFontSize: patch.fontSize ?? current.titleFontSize,
         color: patch.color ?? current.color,
         align: patch.align ?? current.align,
-        fontFamily: patch.fontFamily ?? current.fontFamily
+        fontFamily: patch.fontFamily ?? current.fontFamily,
+        enabled: patch.enabled ?? current.enabled
       }));
       return;
     }
@@ -320,7 +322,7 @@ export const usePlaylistEditor = (): UsePlaylistEditorResult => {
         label: "곡 제목",
         text: "현재 재생 중인 곡 제목",
         editable: false,
-        enabled: true,
+        enabled: subtitleStyle.enabled,
         left: subtitleStyle.left,
         bottom: subtitleStyle.bottom,
         fontSize: subtitleStyle.titleFontSize,

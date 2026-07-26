@@ -83,25 +83,23 @@ export const TextLayersPanel = ({
                 <span className="text-[var(--text-muted)]">{layer.label}</span>
                 <span className="ml-2 truncate">{layer.text}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => onChange(layer.id, { enabled: !layer.enabled })}
+                className="rounded border border-[var(--border-subtle)] p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)]"
+                aria-label={layer.enabled ? `${layer.label} 끄기` : `${layer.label} 켜기`}
+              >
+                {layer.enabled ? <Eye size={14} strokeWidth={1.8} /> : <EyeOff size={14} strokeWidth={1.8} />}
+              </button>
               {!layer.editable ? null : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onChange(layer.id, { enabled: !layer.enabled })}
-                    className="rounded border border-[var(--border-subtle)] p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)]"
-                    aria-label={layer.enabled ? `${layer.label} 끄기` : `${layer.label} 켜기`}
-                  >
-                    {layer.enabled ? <Eye size={14} strokeWidth={1.8} /> : <EyeOff size={14} strokeWidth={1.8} />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onRemove(layer.id)}
-                    className="rounded border border-[var(--border-subtle)] p-1.5 text-[var(--text-muted)] transition hover:bg-[rgba(239,68,68,0.16)] hover:text-[var(--error)]"
-                    aria-label={`${layer.label} 삭제`}
-                  >
-                    <Trash2 size={14} strokeWidth={1.8} />
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => onRemove(layer.id)}
+                  className="rounded border border-[var(--border-subtle)] p-1.5 text-[var(--text-muted)] transition hover:bg-[rgba(239,68,68,0.16)] hover:text-[var(--error)]"
+                  aria-label={`${layer.label} 삭제`}
+                >
+                  <Trash2 size={14} strokeWidth={1.8} />
+                </button>
               )}
             </div>
           ))}

@@ -12,7 +12,8 @@ describe("parseTextTemplate", () => {
       subtitleStyle: {
         ...validTemplate.subtitleStyle,
         showTrackNumber: false,
-        fontFamily: "Inter, Arial, sans-serif"
+        fontFamily: "Inter, Arial, sans-serif",
+        enabled: true
       },
       customSubtitles: [{ ...validTemplate.customSubtitles[0], fontFamily: "Inter, Arial, sans-serif" }]
     });

@@ -23,4 +23,6 @@ export type SubtitleStyle = {
   readonly showTrackNumber: boolean;
   /** 곡 제목과 아티스트에 쓰는 CSS `font-family` 값. */
   readonly fontFamily: string;
+  /** 곡 제목 레이어를 영상에 그릴지 여부. 서브타이틀처럼 눈 아이콘으로 토글합니다. */
+  readonly enabled: boolean;
 };

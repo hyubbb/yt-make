@@ -24,7 +24,8 @@ export const playlistConfig = {
     color: "#FFFFFF",
     textAlign: "center",
     showTrackNumber: false,
-    fontFamily: "Inter, Arial, sans-serif"
+    fontFamily: "Inter, Arial, sans-serif",
+    enabled: true
   },
   output: {
     videoPath: "output/playlist.mp4",
